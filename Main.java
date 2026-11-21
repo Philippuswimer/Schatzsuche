@@ -2,7 +2,10 @@ import basis.*;
 import java.awt.*; 
 import java.util.Arrays;
 import javax.sound.sampled.*;
-import java.io.File;
+import java.io.*;
+import java.util.ArrayList;
+import java.util.Scanner;
+import javax.swing.JOptionPane;
 
 public class Main
 {
@@ -90,7 +93,7 @@ public class Main
             Hilfe.kurzePause();
             int mx = mausi.hPosition();
             int my = mausi.vPosition();
-            
+
             if (kScan.wurdeGedrueckt() && punkte >= 5 && !scanAktiv) {
                 scanAktiv = true;
                 punkte -= 5;
@@ -151,7 +154,11 @@ public class Main
                         else { closeness.setzeText("<html><font color='#E60000'><b>brennend heiß</b></font></html>"); }
                     }
                     punkteAnzeige.setzeText("Punkte: " + punkte);
-                    
+                    if (objCounter[1] == 0) {
+                        spielBeenden();
+                        break;
+                    }
+
                 } else {
                     this.spieleSound("sound/radar.wav");
                     int[] inRangeCounter = new int[2]; // 0: bombe, 1: schatz
@@ -213,6 +220,59 @@ public class Main
         } catch (Exception e) {
             System.out.println("Sound konnte nicht abgespielt werden: " + e.getMessage());
         }
+    }
+
+    private void spielBeenden() {
+        String name = JOptionPane.showInputDialog(
+                window.getMeinJFrame(), 
+                "Alle Schätze wurden gefunden oder zerstört!\nDeine Punktzahl: " + punkte + "\n\nDein Name für die Bestenliste:", 
+                "Spielende", 
+                JOptionPane.PLAIN_MESSAGE
+            );
+
+        if (name == null || name.trim().isEmpty()) {
+            name = "Anonym";
+        }
+
+        String topListe = speichereUndZeigeHighscore(name.trim(), punkte);
+        JOptionPane.showMessageDialog(window.getMeinJFrame(), topListe, "Top 5 Bestenliste", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private String speichereUndZeigeHighscore(String neuerName, int neuePunkte) {
+        File datei = new File("highscore.txt");
+        java.util.List<String[]> eintraege = new ArrayList<>();
+
+        if (datei.exists()) {
+            try (Scanner sc = new Scanner(datei)) {
+                while (sc.hasNextLine()) {
+                    String zeile = sc.nextLine();
+                    String[] teile = zeile.split(";");
+                    if (teile.length == 2) {
+                        eintraege.add(teile);
+                    }
+                }
+            } catch (Exception e) {
+                System.out.println("Fehler beim Lesen: " + e.getMessage());
+            }
+        }
+
+        eintraege.add(new String[]{neuerName, String.valueOf(neuePunkte)});
+        eintraege.sort((a, b) -> Integer.parseInt(b[1]) - Integer.parseInt(a[1]));
+
+        StringBuilder ausgabe = new StringBuilder("=== BESTENLISTE (TOP 5) ===\n\n");
+        try (PrintWriter writer = new PrintWriter(new FileWriter(datei))) {
+            int limit = Math.min(5, eintraege.size());
+            for (int i = 0; i < limit; i++) {
+                String n = eintraege.get(i)[0];
+                String p = eintraege.get(i)[1];
+                writer.println(n + ";" + p);
+                ausgabe.append((i + 1)).append(". ").append(n).append(" — ").append(p).append(" Punkte\n");
+            }
+        } catch (Exception e) {
+            System.out.println("Fehler beim Speichern: " + e.getMessage());
+        }
+
+        return ausgabe.toString();
     }
 
     public record Vector(int x, int y){}

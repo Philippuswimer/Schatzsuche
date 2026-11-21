@@ -2,22 +2,23 @@
 cd /d "%~dp0"
 set "PATH=%~dp0..\PortableGit\cmd;%PATH%"
 
-:: Nutzt Git mit dem Token direkt vom USB-Stick und umgeht fremde PC-Sperren
-set "GIT_CMD=git -c safe.directory=* -c credential.helper="store --file=%~dp0..\.git-credentials""
+:: Wandelt den Pfad zur .git-credentials in saubere Schraegstriche um
+for %%I in ("%~dp0..\.git-credentials") do set "CRED_FILE=%%~fI"
+set "CRED_FILE=%CRED_FILE:\=/%"
 
 echo === 1. Lokale Aenderungen auf dem Stick sichern ===
-%GIT_CMD% add .
+git -c safe.directory=* add .
 set /p msg="Was hast du geaendert? (Enter fuer Auto-Text): "
 if "%msg%"=="" set msg=Update vom USB-Stick
-%GIT_CMD% commit -m "%msg%"
+git -c safe.directory=* commit -m "%msg%"
 
 echo.
 echo === 2. Neue Daten von GitHub holen ===
-%GIT_CMD% pull --rebase
+git -c safe.directory=* -c credential.helper="store --file=%CRED_FILE%" pull --rebase
 
 echo.
 echo === 3. Alles zu GitHub hochladen ===
-%GIT_CMD% push
+git -c safe.directory=* -c credential.helper="store --file=%CRED_FILE%" push
 
 echo.
 echo Fertig!

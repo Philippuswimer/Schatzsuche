@@ -1,0 +1,6 @@
+# Kompilierte Java-Dateien
+*.class
+
+# BlueJ-Hilfsdateien und Backups
+*.ctxt
+*.bluej~

@@ -19,8 +19,8 @@ public class Bombe extends Gegenstand
 
 
         explosionPic = new Bild("img/explosion.png");
-        explosionPic.setzePosition(x, y);
-        explosionPic.setzeGroesse(size, size);
+        explosionPic.setzePosition(x-125, y-125);
+        explosionPic.setzeGroesse(300, 300); //explosionsradius war 150 deshalb hier 300
         explosionPic.setzeSichtbar(false);
 
 
@@ -31,9 +31,11 @@ public class Bombe extends Gegenstand
     @Override public void show(){
         this.hidden = false;
         pic.setzeSichtbar(true);
+        
         Hilfe.warte(500);
         pic.setzeSichtbar(false);
         explosionPic.setzeSichtbar(true);
+        this.spieleSound("sound/bomb.wav");
         Hilfe.warte(500);
         explosionPic.setzeSichtbar(false);
         //hier jetzt die bombe löschen und gucken was flasch läuft

@@ -25,6 +25,7 @@ public class Schatz extends Gegenstand
 
     @Override public void show(){
         this.hidden = false;
+        this.spieleSound("sound/treasure.wav");
         pic.setzeSichtbar(true);
     }    
 

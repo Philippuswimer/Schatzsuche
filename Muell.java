@@ -19,6 +19,9 @@ public class Muell extends Gegenstand
 
     @Override public void show(){
         this.hidden = false;
+        this.spieleSound("sound/dirt.wav");
         pic.setzeSichtbar(true);
+        
     }    
+    
 }

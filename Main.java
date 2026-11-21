@@ -1,6 +1,8 @@
 import basis.*; 
 import java.awt.*; 
-
+import java.util.Arrays;
+import javax.sound.sampled.*;
+import java.io.File;
 
 public class Main
 {
@@ -9,76 +11,212 @@ public class Main
     private Gegenstand[] object;
     private int punkte;
     private Stift pen;
-    private Knopf kEnde = new Knopf();
-    private Knopf punkteAnzeige  = new Knopf("Punkte: 0", 1650, 100, 100, 100);
+    private Knopf kEnde; 
+    private Knopf kScan;
+    private BeschriftungsFeld  punkteAnzeige;
     private static int WIDTH = 1600;
     private static int HEIGHT = 900;
-    private static int objectCount = Hilfe.zufall(30, 60);
+    private static int objectCount = Hilfe.zufall(30, 60); 
     private static int size = 50;
     private Bild background;
-
+    private int[] objCounter; // 0: bombe, 1: schatz, 2: müll
+    private BeschriftungsFeld  closeness;
+    private BeschriftungsFeld closenessSentence;
+    private BeschriftungsFeld objectCountText;
+    private BeschriftungsFeld tObjInRange; 
 
     public Main(){
-        window= new Fenster(1600+200,900); //200 sind überstand für buttons und counter
+        window = new Fenster(1600+300, 900, false);
         object = new Gegenstand[objectCount];
         mausi = new Maus();
-        punkte =  0;
         pen = new Stift();
-        // background = new Bild("img/background.png");
-        // background.setzePosition(0, 0);
-        // background.setzeGroesse(1600, 900);
-        
-        run();
-        // window.getMeinJFrame();
-        // Graphics2D g2 = window.
-    }
-    //willkommen im Schlumpfdorf
-    // private void repaint(){
-        // window.loescheAlles();
-        // pen.bewegeBis(WIDTH, HEIGHT);
-        // pen.zeichneLinie(WIDTH, 0);
-        // pen.bewegeBis(1620, 100);
-        // pen.schreibeText("Punkte: " + punkte);
-    // }
+        objCounter = new int[3];
 
+        kEnde = new Knopf("Schließen", WIDTH + 50, 850, 100, 30);
+        kScan = new Knopf("Scan (-5 Pkt.)", WIDTH + 50, 400, 200, 60);
+
+        punkteAnzeige = new BeschriftungsFeld ("", WIDTH + 10, 10, 250, 30);
+        closenessSentence = new BeschriftungsFeld ("", WIDTH + 10, 40, 250, 30);
+        closeness = new BeschriftungsFeld ("", WIDTH + 10, 70, 250, 30);
+        objectCountText = new BeschriftungsFeld("", WIDTH + 10, 100, 250, 120);
+        tObjInRange = new BeschriftungsFeld("", WIDTH + 50, 500, 250, 100);
+
+        pen.bewegeBis(WIDTH, HEIGHT);
+        pen.zeichneLinie(WIDTH, 0);
+
+        run();
+    }
 
     private void run(){
+        punkte = 0;
+        punkteAnzeige.setzeSchriftGroesse(20);
+        punkteAnzeige.setzeText("Punkte: 0");
+        closeness.setzeSchriftGroesse(20);
+        closenessSentence.setzeSchriftGroesse(20);
+        closenessSentence.setzeText("Klicke ins Spielfeld");
+        tObjInRange.setzeSchriftGroesse(20);
+
         for (int i = 0; i<objectCount; i++){
             int j = Hilfe.zufall(0,10);
             Vector vec = rand();
-            if(j<2){object[i] = new Bombe(vec.x, vec.y, -10, size);}
-            else if(j<8){object[i] = new Muell(vec.x, vec.y, 1, size);}
+            if(j<3){object[i] = new Bombe(vec.x, vec.y, -10, size);}
+            else if(j<9){object[i] = new Muell(vec.x, vec.y, 1, size);}
             else{object[i] = new Schatz(vec.x, vec.y, 25, size);}
         }
-        // repaint();
+        for (Gegenstand obj:object) {
+            if(obj instanceof Bombe){objCounter[0] ++;} 
+            else if(obj instanceof Schatz){objCounter[1] ++;} 
+            else {objCounter[2] ++;} 
+        }
+        objectCountText.setzeSchriftGroesse(20);
+        objectCountText.setzeText(
+            "<html><b>Übrige Gegenstände:</b><br>" +
+            "&bull; Bombe: " + objCounter[0] + "<br>" +
+            "&bull; Schatz: " + objCounter[1] + "<br>" +
+            "&bull; Müll: " + objCounter[2] +
+            "</html>"
+        );
+
+        background = new Bild("img/background.png");
+        background.setzePosition(0, 0);
+        background.setzeGroesse(1600, 900);
+        window.setzeSichtbar(true);
         gameLoop();
     }
 
-
     private void gameLoop(){
-        while(!kEnde.wurdeGedrueckt()){
+        boolean scanAktiv = false;
+        while (!kEnde.wurdeGedrueckt()) {
             Hilfe.kurzePause();
             int mx = mausi.hPosition();
             int my = mausi.vPosition();
-
-
-            //Willkommen im Schlumpfdorf//Willkommen im Schlumpfdorf//Willkommen im Schlumpfdorf//Willkommen im Schlumpfdorf//Willkommen im Schlumpfdorf//Willkommen im Schlumpfdorf//Willkommen im Schlumpfdorf//Willkommen im Schlumpfdorf//Willkommen im Schlumpfdorf//Willkommen im Schlumpfdorf
-            if (mausi.istGedrueckt()){
-                while (mausi.istGedrueckt()){Hilfe.kurzePause();}
-                for (int i = 0; i<objectCount; ++i){
-                    punkte += object[i].reagiereAufMaus(mx, my);
-                }
-                // repaint();
-                punkteAnzeige.setzeText("Punkte: " +  punkte);
-
-
+            
+            if (kScan.wurdeGedrueckt() && punkte >= 5 && !scanAktiv) {
+                scanAktiv = true;
+                punkte -= 5;
+                punkteAnzeige.setzeText("Punkte: " + punkte);
+                tObjInRange.setzeText("<html><i>Radar bereit: Klicke ins Feld!</i></html>");
             }
 
+            if (mausi.istGedrueckt()) {
+                while (mausi.istGedrueckt()) {
+                    Hilfe.kurzePause();
+                }
 
+                if(!scanAktiv){
+                    int lastFinalPunkte = punkte;
+                    closenessSentence.setzeText("<html><u>Nähe zum nächsten: </u></html>");
+                    for (Gegenstand obj : object) {
+                        int lastPunkteTemp = punkte;
+                        if (!obj.gefunden) {
+                            punkte += obj.reagiereAufMaus(mx, my);
+                        }
+                        if (punkte != lastPunkteTemp) {
+                            if (obj instanceof Bombe) {
+                                objCounter[0]--;
+                                sprengeBombe((Bombe) obj); 
+                            } 
+                            else if (obj instanceof Schatz) { objCounter[1]--; } 
+                            else { objCounter[2]--; }
+
+                            objectCountText.setzeText(
+                                "<html><b>Übrige Gegenstände:</b><br>" +
+                                "&bull; Bombe: " + objCounter[0] + "<br>" +
+                                "&bull; Schatz: " + objCounter[1] + "<br>" +
+                                "&bull; Müll: " + objCounter[2] +
+                                "</html>"
+                            );
+                        }
+                    }
+
+                    if (punkte == lastFinalPunkte) {
+                        double lowestDistance = Double.MAX_VALUE;
+                        for (Gegenstand obj : object) {
+                            if (!obj.gefunden) {
+                                double nearestX = Math.max(obj.x, Math.min(mx, obj.x + obj.size));
+                                double nearestY = Math.max(obj.y, Math.min(my, obj.y + obj.size));
+                                double distance = Hilfe.wurzel(Hilfe.quadrat(mx - nearestX) + Hilfe.quadrat(my - nearestY));
+
+                                if (distance < lowestDistance) {
+                                    lowestDistance = distance;
+                                }
+                            }
+                        }
+
+                        if (lowestDistance >= 450) { closeness.setzeText("<html><font color='#0055FF'>eiskalt</font></html>"); }
+                        else if (lowestDistance >= 250) { closeness.setzeText("<html><font color='#00AAFF'>kalt</font></html>"); }
+                        else if (lowestDistance >= 140) { closeness.setzeText("<html><font color='#00AA44'>lauwarm</font></html>"); }
+                        else if (lowestDistance >= 70) { closeness.setzeText("<html><font color='#DDAA00'>warm</font></html>"); }
+                        else if (lowestDistance >= 25) { closeness.setzeText("<html><font color='#FF6600'><b>heiß</b></font></html>"); }
+                        else { closeness.setzeText("<html><font color='#E60000'><b>brennend heiß</b></font></html>"); }
+                    }
+                    punkteAnzeige.setzeText("Punkte: " + punkte);
+                    
+                } else {
+                    this.spieleSound("sound/radar.wav");
+                    int[] inRangeCounter = new int[2]; // 0: bombe, 1: schatz
+                    scanAktiv = false;
+
+                    for (Gegenstand objInRange : object) {
+                        if (!objInRange.gefunden) {
+                            double nearestX = Math.max(objInRange.x, Math.min(mx, objInRange.x + objInRange.size));
+                            double nearestY = Math.max(objInRange.y, Math.min(my, objInRange.y + objInRange.size));
+                            double distance = Hilfe.wurzel(Hilfe.quadrat(mx - nearestX) + Hilfe.quadrat(my - nearestY));
+
+                            if (distance < 250) {
+                                if (objInRange instanceof Bombe) { inRangeCounter[0]++; }
+                                else if (objInRange instanceof Schatz) { inRangeCounter[1]++; }
+                            }
+                        }
+                    }
+
+                    tObjInRange.setzeText(
+                        "<html><b>Radar-Ergebnis:</b><br>" +
+                        "&bull; Bomben: <font color='#E60000'>" + inRangeCounter[0] + "</font><br>" +
+                        "&bull; Schätze: <font color='#00AA44'>" + inRangeCounter[1] + "</font>" +
+                        "</html>"
+                    );
+                }
+            }
+        }
+        window.gibFrei();
+    }
+
+    private void sprengeBombe(Bombe b) {
+        double radius = 150;
+        for (Gegenstand target : object) {
+            if (!target.gefunden && target != b) {
+                double distance = Hilfe.wurzel(Hilfe.quadrat(b.x - target.x) + Hilfe.quadrat(b.y - target.y));
+                if (distance <= radius) {
+                    target.gefunden = true;
+
+                    if (target instanceof Bombe) {
+                        objCounter[0]--;
+                        target.show(); 
+                        sprengeBombe((Bombe) target); 
+                    } else if (target instanceof Schatz) {
+                        objCounter[1]--;
+                    } else {
+                        objCounter[2]--;
+                    }
+                }
+            }
         }
     }
+
+    private void spieleSound(String dateipfad) {
+        try {
+            AudioInputStream audioStream = AudioSystem.getAudioInputStream(new File(dateipfad));
+            Clip clip = AudioSystem.getClip();
+            clip.open(audioStream);
+            clip.start();
+        } catch (Exception e) {
+            System.out.println("Sound konnte nicht abgespielt werden: " + e.getMessage());
+        }
+    }
+
     public record Vector(int x, int y){}
     private Vector rand(){
-        return new Vector(Hilfe.zufall(0, WIDTH-size), Hilfe.zufall(0, HEIGHT-size)); //das dann immer für die koordinaten beim konstruieren der arrays
+        return new Vector(Hilfe.zufall(0, WIDTH-size), Hilfe.zufall(0, HEIGHT-size)); 
     }
 }

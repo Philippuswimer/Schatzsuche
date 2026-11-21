@@ -1,0 +1,7 @@
+#BlueJ class context
+comment0.target=Muell
+comment1.params=x\ y\ value\ size
+comment1.target=Muell(int,\ int,\ int,\ float)
+comment2.params=
+comment2.target=void\ show()
+numComments=3

@@ -1,0 +1,11 @@
+#BlueJ class context
+comment0.target=Main
+comment1.params=
+comment1.target=Main()
+comment2.params=
+comment2.target=void\ run()
+comment3.params=
+comment3.target=void\ gameLoop()
+comment4.params=
+comment4.target=Main.Vector\ rand()
+numComments=5

@@ -1,6 +1,7 @@
 import basis.*; 
 import java.awt.*; 
 
+
 public class Main
 {
     private Fenster window;
@@ -15,6 +16,7 @@ public class Main
     private static int objectCount = Hilfe.zufall(30, 60);
     private static int size = 50;
     private Bild background;
+
 
     public Main(){
         window= new Fenster(1600+200,900); //200 sind überstand für buttons und counter
@@ -39,6 +41,7 @@ public class Main
         // pen.schreibeText("Punkte: " + punkte);
     // }
 
+
     private void run(){
         for (int i = 0; i<objectCount; i++){
             int j = Hilfe.zufall(0,10);
@@ -51,11 +54,13 @@ public class Main
         gameLoop();
     }
 
+
     private void gameLoop(){
         while(!kEnde.wurdeGedrueckt()){
             Hilfe.kurzePause();
             int mx = mausi.hPosition();
             int my = mausi.vPosition();
+
 
             //Willkommen im Schlumpfdorf//Willkommen im Schlumpfdorf//Willkommen im Schlumpfdorf//Willkommen im Schlumpfdorf//Willkommen im Schlumpfdorf//Willkommen im Schlumpfdorf//Willkommen im Schlumpfdorf//Willkommen im Schlumpfdorf//Willkommen im Schlumpfdorf//Willkommen im Schlumpfdorf
             if (mausi.istGedrueckt()){
@@ -66,7 +71,9 @@ public class Main
                 // repaint();
                 punkteAnzeige.setzeText("Punkte: " +  punkte);
 
+
             }
+
 
         }
     }

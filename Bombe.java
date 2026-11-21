@@ -1,6 +1,7 @@
 import basis.*;
 import java.awt.*;
 
+
 public class Bombe extends Gegenstand
 {
     private Bild explosionPic;
@@ -8,16 +9,20 @@ public class Bombe extends Gegenstand
     {
         super(x,y,value,size);
 
+
         pic = new Bild("img/bomb.png");
         pic.setzeSichtbar(false);
 
+
         pic.setzePosition(x, y);
         pic.setzeGroesse(size, size);
+
 
         explosionPic = new Bild("img/explosion.png");
         explosionPic.setzePosition(x, y);
         explosionPic.setzeGroesse(size, size);
         explosionPic.setzeSichtbar(false);
+
 
         this.hide();
     }
@@ -32,6 +37,7 @@ public class Bombe extends Gegenstand
         Hilfe.warte(500);
         explosionPic.setzeSichtbar(false);
         //hier jetzt die bombe löschen und gucken was flasch läuft
+
 
         
     }    

@@ -8,6 +8,7 @@ abstract public class Gegenstand
     protected boolean hidden;
     protected Bild pic;
 
+
     public Gegenstand(int x, int y, int value, float size)
     {
         this.x = x;
@@ -19,9 +20,13 @@ abstract public class Gegenstand
         
     }
 
+
     public void draw(){}
 
+
     public void react(){}
+
+
 
 
     public int reagiereAufMaus(int mx, int my){
@@ -34,11 +39,14 @@ abstract public class Gegenstand
         return 0;
     }
 
+
     public void hide(){
         this.hidden = true;
         pic.setzeSichtbar(false);
     }
 
+
     abstract public void show();
 
-}
+
+} 

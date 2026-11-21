@@ -1,6 +1,7 @@
 import basis.*;
 import java.awt.*;
 
+
 public class Muell extends Gegenstand
 {
     public Muell(int x, int y, int value, float size)
@@ -11,12 +12,13 @@ public class Muell extends Gegenstand
         pic.setzePosition(x, y);
         pic.setzeGroesse(size, size);
 
+
         this.hide();
     }
+
 
     @Override public void show(){
         this.hidden = false;
         pic.setzeSichtbar(true);
     }    
-
 }

@@ -38,7 +38,6 @@ public class Bombe extends Gegenstand
         this.spieleSound("sound/bomb.wav");
         Hilfe.warte(500);
         explosionPic.setzeSichtbar(false);
-        //hier jetzt die bombe löschen und gucken was flasch läuft
 
 
         

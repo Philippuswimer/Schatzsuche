@@ -27,6 +27,7 @@ public class Main
     private BeschriftungsFeld closenessSentence;
     private BeschriftungsFeld objectCountText;
     private BeschriftungsFeld tObjInRange; 
+    private Bild radarBild;
 
     public Main(){
         window = new Fenster(1600+300, 900, false);
@@ -51,9 +52,9 @@ public class Main
     }
 
     private void run(){
-        punkte = 0;
+        punkte = 5;
         punkteAnzeige.setzeSchriftGroesse(20);
-        punkteAnzeige.setzeText("Punkte: 0");
+        punkteAnzeige.setzeText("Punkte: " + punkte);
         closeness.setzeSchriftGroesse(20);
         closenessSentence.setzeSchriftGroesse(20);
         closenessSentence.setzeText("Klicke ins Spielfeld");
@@ -79,12 +80,16 @@ public class Main
             "&bull; Müll: " + objCounter[2] +
             "</html>"
         );
+        radarBild = new Bild("img/radar.png");
+        radarBild.setzeSichtbar(false); 
 
         background = new Bild("img/background.png");
         background.setzePosition(0, 0);
         background.setzeGroesse(1600, 900);
+
         window.setzeSichtbar(true);
         gameLoop();
+
     }
 
     private void gameLoop(){
@@ -159,8 +164,9 @@ public class Main
                         break;
                     }
 
-                } else {
+                } else { //scan teil
                     this.spieleSound("sound/radar.wav");
+                    starteRadarWelle(mx,my);
                     int[] inRangeCounter = new int[2]; // 0: bombe, 1: schatz
                     scanAktiv = false;
 
@@ -273,6 +279,20 @@ public class Main
         }
 
         return ausgabe.toString();
+    }
+
+    public void starteRadarWelle(double mitteX, double mitteY) {
+        radarBild.setzeSichtbar(true);
+
+        for (int radius = 10; radius <= 250; radius += 8) {
+            int durchmesser = radius * 2;
+            radarBild.setzeGroesse(durchmesser, durchmesser);
+            radarBild.setzePosition(mitteX - radius, mitteY - radius);
+
+            Hilfe.warte(15);
+        }
+
+        radarBild.setzeSichtbar(false); // Nach dem Scan wieder ausblenden
     }
 
     public record Vector(int x, int y){}

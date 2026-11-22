@@ -1,4 +1,5 @@
 # Schatzsuche
+
 Informatik Unterricht Q1 Projekt
 
 
@@ -8,4 +9,6 @@ Informatik Unterricht Q1 Projekt
 • Heiß/Kalt-Detektor: Misst bei Fehlklicks den exakten Abstand zur nächstgleegenen Objekt-Kante und gibt farbliches Feedback (von eiskalt ab 450 px bis brennend heiß unter 25 px)
 • Radar-Scan (Kosten: 5 Pkt.): Aktivieurng per Button; scannt beim nächsten Klick im 250-px-Radius die Anzahl unentdeckter Bomben und Schätze, ohne sie auszulöse
 • Sounds für Radar, Bombe, Schatz und Müll
+
+* Es gibt eine Bestenliste die nach Üunkten sortiert ist und die 5 best platzierten anzeigt
 

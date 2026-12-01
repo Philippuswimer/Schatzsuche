@@ -52,7 +52,7 @@ public class Main
     }
 
     private void run(){
-        punkte = 5;
+        punkte = 0;
         punkteAnzeige.setzeSchriftGroesse(20);
         punkteAnzeige.setzeText("Punkte: " + punkte);
         closeness.setzeSchriftGroesse(20);
@@ -284,11 +284,12 @@ public class Main
     public void starteRadarWelle(double mitteX, double mitteY) {
         radarBild.setzeSichtbar(true);
 
-        for (int radius = 10; radius <= 250; radius += 8) {
+        for (int radius = 10; radius <= 250; radius += 4) {
+            radarBild.setzeSichtbar(false);
             int durchmesser = radius * 2;
             radarBild.setzeGroesse(durchmesser, durchmesser);
             radarBild.setzePosition(mitteX - radius, mitteY - radius);
-
+            radarBild.setzeSichtbar(true);
             Hilfe.warte(15);
         }
 
